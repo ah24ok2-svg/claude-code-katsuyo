@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="ai-katsuyo-img/shiba.jpg">
+<title>木田健太郎のAI活用</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: 上から 結論（何ができる人か）→ できること → 成果（時間とお金）→ Claude Code の組み立て → 24時間の動き → 分野ごとの全部 → 道具。大セクションは見出しをクリックで開く */
+:root{
+  --bg:#f4f5f1; --panel:#ffffff; --ink:#15201c; --sub:#5c6862; --line:#dde2dc; --soft:#eaeee8;
+  --accent:#0d7a66; --accent-soft:#dcefe9;
+  --c-sns:#e0663f; --c-blog:#0d7a66; --c-work:#3d5bd9; --c-ops:#b9841a;
+  --auto:#0d7a66; --auto-bg:#dcefe9; --human:#c4502a; --human-bg:#fbe6dc; --ask:#3d5bd9; --ask-bg:#e3e8fb; --off:#7d8580; --off-bg:#e9ece8; --ops-bg:#f7eed8;
+  --f-display:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-body:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1513; --panel:#17201d; --ink:#e7ede9; --sub:#9ba9a2; --line:#27332f; --soft:#1d2824;
+  --accent:#4fd1b5; --accent-soft:#163731;
+  --c-sns:#ff8a63; --c-blog:#4fd1b5; --c-work:#8ea2ff; --c-ops:#e9b44c;
+  --auto:#4fd1b5; --auto-bg:#163731; --human:#ff9a76; --human-bg:#3d2219; --ask:#8ea2ff; --ask-bg:#232b48; --off:#9aa39e; --off-bg:#252e2b; --ops-bg:#33291a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1513; --panel:#17201d; --ink:#e7ede9; --sub:#9ba9a2; --line:#27332f; --soft:#1d2824;
+  --accent:#4fd1b5; --accent-soft:#163731;
+  --c-sns:#ff8a63; --c-blog:#4fd1b5; --c-work:#8ea2ff; --c-ops:#e9b44c;
+  --auto:#4fd1b5; --auto-bg:#163731; --human:#ff9a76; --human-bg:#3d2219; --ask:#8ea2ff; --ask-bg:#232b48; --off:#9aa39e; --off-bg:#252e2b; --ops-bg:#33291a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.75;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 72px}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:72px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.3}
+h2{font-size:clamp(22px,3.4vw,30px);font-weight:900}
+h3{font-size:17px;font-weight:700}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
+.sec-head{display:flex;flex-direction:column;gap:6px;margin-bottom:22px}
+.sec-head p{margin:0;color:var(--sub);max-width:62ch}
+section{display:flex;flex-direction:column}
+
+/* 大セクション：見出しをクリックで開く */
+.secs{display:flex;flex-direction:column}
+.hint{margin:0 0 10px;font-size:13px;color:var(--sub)}
+details.sec{border-top:1px solid var(--line)}
+details.sec:last-child{border-bottom:1px solid var(--line)}
+summary.sec-head{list-style:none;cursor:pointer;position:relative;padding:22px 60px 22px 0;margin:0;border-radius:8px}
+summary.sec-head::-webkit-details-marker{display:none}
+summary.sec-head::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;font-family:var(--f-mono);font-size:20px;line-height:1;color:var(--accent);transition:transform .2s,background .2s}
+details.sec[open]>summary.sec-head::after{transform:translateY(-50%) rotate(45deg);background:var(--accent-soft)}
+summary.sec-head:hover h2{color:var(--accent)}
+summary.sec-head:hover::after{background:var(--accent-soft)}
+summary.sec-head:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+details.sec[open]{padding-bottom:48px}
+details.sec[open]>summary.sec-head{padding-bottom:22px}
+@media (prefers-reduced-motion:reduce){summary.sec-head::after{transition:none}}
+
+/* 実物の画面 */
+.shot{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.shot button{all:unset;cursor:zoom-in;display:block;background:var(--soft);line-height:0}
+.shot button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.shot img{width:100%;height:auto;display:block}
+.shot.crop img{aspect-ratio:16/10;object-fit:cover;object-position:top}
+.shot figcaption{padding:8px 12px 10px;font-size:12.5px;color:var(--sub);line-height:1.55}
+.shot figcaption b{display:block;color:var(--ink);font-size:13.5px}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.shots.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.shots .wide{grid-column:1/-1}
+.real{display:inline-block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.08em;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:0 7px;margin-right:6px;vertical-align:1px}
+.item-shots{margin-top:10px}
+.tech{font-size:12px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.tech b{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.08em;color:var(--fc,var(--accent));margin-right:2px}
+.tech code{font-family:var(--f-mono);font-size:11px;background:var(--soft);border:1px solid var(--line);padding:0 6px;border-radius:5px;color:var(--ink);white-space:nowrap}
+.p-use{color:var(--c-ops);background:var(--ops-bg)}
+/* 拡大表示 */
+dialog.lb{border:0;padding:0;background:transparent;max-width:min(96vw,1400px);max-height:94vh;overflow:visible}
+dialog.lb::backdrop{background:rgba(8,12,10,.82)}
+dialog.lb img{display:block;max-width:min(96vw,1400px);max-height:84vh;width:auto;height:auto;border-radius:10px;margin:0 auto;background:#fff}
+dialog.lb p{color:#e7ede9;font-size:13.5px;text-align:center;margin:10px 0 0}
+dialog.lb .close{position:absolute;top:-14px;right:-14px;width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:#15201c;font-size:20px;cursor:pointer;line-height:1}
+@media (max-width:860px){.shots.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.shots,.shots.three{grid-template-columns:1fr}}
+@media print{details.sec>*{display:block}.shot button{cursor:default}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:end}
+.hero h1{font-size:clamp(34px,6.4vw,64px);font-weight:900;letter-spacing:-.01em;line-height:1.15}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .lead{margin:18px 0 0;color:var(--sub);font-size:16px;max-width:40ch}
+.hero .who{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-size:12.5px;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stat{background:var(--panel);padding:16px 18px;display:flex;flex-direction:column;gap:2px}
+.stat .v{font-family:var(--f-mono);font-size:clamp(28px,4vw,38px);line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.stat .v small{font-size:14px;color:var(--sub);margin-left:3px}
+.stat .k{font-size:13px;color:var(--sub)}
+
+/* flow diagram */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;position:relative}
+.node{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;position:relative;min-width:0}
+.node .step{font-family:var(--f-mono);font-size:12px;color:var(--sub)}
+.node h3{font-size:19px}
+.node ul{margin:0;padding-left:1.1em;color:var(--sub);font-size:14px}
+.node ul li{margin:2px 0}
+.node.brain{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.node.brain .step,.node.brain ul{color:var(--bg);opacity:.85}
+.node:not(:last-child)::after{content:"→";position:absolute;right:-13px;top:50%;transform:translateY(-50%);font-family:var(--f-mono);font-size:16px;color:var(--sub);background:var(--bg);width:12px;text-align:center;z-index:1}
+.guard{margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;border:1.5px dashed var(--human);border-radius:14px;padding:16px 18px;background:var(--human-bg)}
+.guard b{font-family:var(--f-display);font-size:16px;color:var(--human);white-space:nowrap}
+.guard ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.guard ul li::before{content:"・";color:var(--human)}
+
+/* 24h ruler */
+.clock{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 22px 14px}
+.ruler-wrap{overflow-x:auto}
+.ruler{position:relative;height:112px;min-width:640px;margin:0 6px}
+.lane{position:absolute;left:0;right:0;height:18px;border-radius:99px;background:var(--soft)}
+.lane.l1{top:0}.lane.l2{top:26px}.lane.l3{top:52px}.lane.l4{top:78px}
+.lane i{position:absolute;top:3px;width:12px;height:12px;border-radius:50%;left:calc(var(--h) / 24 * 100% - 6px);background:var(--c)}
+.lane b{position:absolute;top:4px;height:10px;border-radius:99px;left:calc(var(--a) / 24 * 100%);width:calc((var(--b) - var(--a)) / 24 * 100%);background:var(--c);opacity:.55}
+.l1{--c:var(--c-sns)}.l2{--c:var(--c-blog)}.l3{--c:var(--c-work)}.l4{--c:var(--c-ops)}
+.hours{position:relative;height:22px;min-width:640px;margin:0 6px;font-family:var(--f-mono);font-size:11px;color:var(--sub)}
+.hours span{position:absolute;left:calc(var(--h) / 24 * 100%);transform:translateX(-50%)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--sub);margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:-1px}
+.timeline{margin-top:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.timeline h3{font-size:14px;color:var(--sub);font-weight:700;margin-bottom:6px;letter-spacing:.06em}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl li{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px;align-items:baseline}
+.tl li:first-child{border-top:0}
+.tl .t{font-family:var(--f-mono);font-size:12.5px;color:var(--accent);font-variant-numeric:tabular-nums}
+.tl .x{position:relative;padding-left:14px}
+.tl .x::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--c)}
+.s{--c:var(--c-sns)}.bl{--c:var(--c-blog)}.w{--c:var(--c-work)}.o{--c:var(--c-ops)}
+
+/* areas */
+.badges{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--sub);margin-bottom:18px}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;white-space:nowrap;letter-spacing:.03em;line-height:1.7}
+.p-auto{color:var(--auto);background:var(--auto-bg)}
+.p-human{color:var(--human);background:var(--human-bg)}
+.p-ask{color:var(--ask);background:var(--ask-bg)}
+.p-off{color:var(--off);background:var(--off-bg)}
+.areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.area{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.area>summary{padding:16px 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.area>summary h3{display:flex;align-items:center;gap:10px;font-size:19px}
+.area>summary h3::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c)}
+.area>summary .n{font-family:var(--f-mono);font-size:12px;color:var(--sub)}
+.items{list-style:none;margin:0;padding:4px 20px 10px}
+.items>li{padding:12px 0;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:4px}
+.items>li:first-child{border-top:0}
+.it{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.it b{font-size:15.5px}
+.how{font-size:13.5px;color:var(--sub)}
+.how .arrow{color:var(--accent);font-family:var(--f-mono);padding:0 3px}
+
+/* team */
+.team{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;min-width:0}
+.card h3{margin-bottom:12px}
+.agents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.agent{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.agent .nm{font-family:var(--f-mono);font-size:12px;color:var(--accent)}
+.agent .rl{font-size:14px;font-weight:700}
+.agent .ds{font-size:12.5px;color:var(--sub)}
+.relay{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 14px;font-size:13px}
+.relay span{background:var(--accent-soft);color:var(--ink);padding:3px 10px;border-radius:99px}
+.relay em{font-style:normal;color:var(--sub);font-family:var(--f-mono)}
+.skills{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.skills li{display:grid;grid-template-columns:1fr auto;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.skills li:first-child{border-top:0}
+.skills li span{color:var(--sub);font-size:12.5px;text-align:right}
+.chars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.char{border-radius:10px;padding:10px 12px;background:var(--soft)}
+.char b{display:block;font-family:var(--f-display);font-size:16px}
+.char span{font-size:12.5px;color:var(--sub)}
+
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.rule h3{font-size:16px}
+.rule p{margin:0;font-size:14px;color:var(--sub)}
+
+/* stack */
+.stack{display:flex;flex-wrap:wrap;gap:8px}
+.stack span{font-size:13px;padding:5px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--line)}
+.stack span b{font-family:var(--f-mono);font-weight:500;color:var(--accent);margin-right:6px;font-size:11px}
+
+.stopped{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;list-style:none;margin:0;padding:0;font-size:14px}
+.stopped li{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
+.stopped li span{color:var(--sub);font-size:13px}
+
+
+
+/* feature: 商品紹介TikTok */
+.p-star{color:var(--bg);background:var(--c-sns)}
+.items>li.feature{--fc:var(--c-sns);--fc2:var(--c-work);margin:4px -20px 6px;padding:16px 20px 18px;background:var(--human-bg);border-top:0;gap:12px}
+.items>li.feature.teal{--fc:var(--c-blog);background:var(--accent-soft)}
+.items>li.feature+li{border-top:0}
+.feature .how{padding:0;background:none;font-size:13.5px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi{background:var(--panel);border-radius:10px;padding:10px 12px}
+.kv{font-family:var(--f-mono);font-size:clamp(22px,3vw,28px);line-height:1.15;color:var(--fc);font-variant-numeric:tabular-nums}
+.kv small{font-family:var(--f-body);font-size:12px;color:var(--sub);margin-left:2px}
+.kk{font-size:12px;color:var(--sub);line-height:1.4}
+.months{display:flex;flex-direction:column;gap:5px}
+.mrow{display:grid;grid-template-columns:52px 1fr 64px;gap:8px;align-items:center;font-size:12.5px}
+.mrow span{color:var(--sub)}
+.mrow em{font-style:normal;font-family:var(--f-mono);text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:12px;background:var(--panel);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:var(--w);background:var(--fc);border-radius:99px}
+.chart-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:12.5px;color:var(--sub)}
+.chart-head .key i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:3px;margin:0 5px 0 10px}
+.key i.a{background:var(--fc)}.key i.b{background:var(--fc2)}
+.chart{background:var(--panel);border-radius:10px;padding:8px 6px 2px}
+.growth{width:100%;height:auto;display:block}
+.growth .g{stroke:var(--line);stroke-width:1}
+.growth .tx{fill:var(--sub);font-size:11px;font-family:var(--f-mono)}
+.growth .ln{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.growth .ln.a{stroke:var(--fc)}.growth .ln.b{stroke:var(--fc2)}
+.growth .ar{fill:var(--fc);opacity:.1}
+.growth .dt.a{fill:var(--fc)}.growth .dt.b{fill:var(--fc2)}
+.growth .lb{font-size:12px;font-weight:700;font-family:var(--f-mono)}
+.growth .lb.a{fill:var(--fc)}.growth .lb.b{fill:var(--fc2)}
+@media (max-width:560px){.kpis{grid-template-columns:1fr 1fr}.kpis .kpi:last-child{grid-column:1/-1}}
+
+/* workflow */
+.wf-box{background:var(--panel);border-radius:12px;padding:14px 16px 12px;display:flex;flex-direction:column;gap:10px}
+.wf-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px}
+.wf-head span:first-child{font-family:var(--f-display);font-weight:700;font-size:15px}
+.wf-sub{font-size:12px;color:var(--sub)}
+.wf-legend{display:flex;flex-wrap:wrap;gap:6px}
+.wf-lane{font-family:var(--f-display);font-weight:700;font-size:13px;color:var(--fc);margin-top:4px;padding-top:8px;border-top:1px solid var(--line)}
+.wf{list-style:none;margin:0;padding:0}
+.wf li{position:relative;padding:0 0 14px 38px}
+.wf li::before{content:attr(data-n);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--fc);color:var(--panel);font-family:var(--f-mono);font-size:13px;display:grid;place-items:center;z-index:1}
+.wf li::after{content:"";position:absolute;left:12px;top:26px;bottom:0;width:2px;background:var(--fc);opacity:.28}
+.wf li:last-child{padding-bottom:2px}
+.wf li:last-child::after{display:none}
+.wf li b{display:block;font-size:14.5px;line-height:1.5;padding-top:2px}
+.wf li p{margin:2px 0 6px;font-size:13px;color:var(--sub);line-height:1.65}
+.tgs{display:flex;flex-wrap:wrap;gap:5px}
+.tg{font-size:11px;font-weight:700;padding:1px 8px;border-radius:6px;line-height:1.7;white-space:nowrap}
+.tg.ai{color:var(--auto);background:var(--auto-bg)}
+.tg.pg{color:var(--ask);background:var(--ask-bg)}
+.tg.ck{color:var(--c-ops);background:var(--soft);outline:1px solid var(--line)}
+.tg.hm{color:var(--human);background:var(--human-bg)}
+.loop{margin-top:7px;font-size:12px;color:var(--fc);border:1.5px dashed var(--fc);border-radius:8px;padding:4px 10px;display:inline-block}
+.wf-note{font-size:12.5px;color:var(--sub);background:var(--soft);border-radius:8px;padding:8px 10px}
+.wf-note b{color:var(--ink);margin-right:8px}
+
+/* workflow: 説明はクリックで開く */
+.wf summary{list-style:none;cursor:pointer;position:relative;padding-right:26px;border-radius:6px}
+.wf summary::-webkit-details-marker{display:none}
+.wf summary::after{content:"+";position:absolute;right:2px;top:2px;font-family:var(--f-mono);font-size:15px;color:var(--sub);transition:transform .2s}
+.wf details[open]>summary::after{transform:rotate(45deg);color:var(--fc)}
+.wf summary:hover b{color:var(--fc)}
+.wf summary:focus-visible{outline:2px solid var(--fc);outline-offset:3px}
+.wf summary .tgs{margin-top:4px}
+.wf details p{margin:8px 0 2px;padding:8px 10px;background:var(--soft);border-radius:8px}
+@media (prefers-reduced-motion:reduce){.wf summary::after{transition:none}}
+
+/* agent badge */
+.ag{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--fc);color:var(--panel);vertical-align:2px;white-space:nowrap;letter-spacing:.02em}
+.ag-note{display:inline-block;margin-left:10px;font-family:var(--f-body);font-size:11.5px;font-weight:700;color:var(--fc);border:1.5px solid var(--fc);border-radius:99px;padding:0 9px}
+.items>li.feature.blue{--fc:var(--c-work);--fc2:var(--c-sns);background:var(--ask-bg)}
+.feature.blue .mrow{grid-template-columns:84px 1fr 48px}
+.ag.role{background:none;color:var(--fc);border:1.5px solid var(--fc);padding:0 7px}
+
+/* mini workflow (項目を開くと見える) */
+.wf.mini{--fc:var(--c)}
+.how.wfwrap{padding:12px 12px 4px}
+.wf.mini li{padding:0 0 10px 32px}
+.wf.mini li::before{width:22px;height:22px;font-size:11.5px}
+.wf.mini li::after{left:10px;top:22px}
+.wf.mini li b{font-size:13.5px;color:var(--ink);padding-top:1px}
+.wf.mini li p{font-size:12.5px;margin:1px 0 4px;padding:0;background:none}
+.kpi-label{font-family:var(--f-display);font-weight:700;font-size:12.5px;color:var(--fc);margin-bottom:-4px}
+
+/* 開いた項目も、上の特筆欄と同じ色づかい */
+.area[style*="c-sns"]{--tint:var(--human-bg)}
+.area[style*="c-blog"]{--tint:var(--accent-soft)}
+.area[style*="c-work"]{--tint:var(--ask-bg)}
+.area[style*="c-ops"]{--tint:var(--ops-bg)}
+.how.wfwrap{background:var(--tint);padding:10px;border-radius:12px}
+.how.wfwrap>.wf.mini{background:var(--panel);border-radius:10px;padding:12px 12px 4px}
+.items>li.feature.amber{--fc:var(--c-ops);--fc2:var(--c-work);background:var(--ops-bg)}
+.feature-body{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+/* accordion */
+summary.it{list-style:none;cursor:pointer;padding:2px 28px 2px 0;position:relative;border-radius:6px}
+summary.it::-webkit-details-marker{display:none}
+summary.it::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);font-family:var(--f-mono);font-size:16px;color:var(--sub);transition:transform .2s}
+details[open]>summary.it::after{transform:translateY(-50%) rotate(45deg);color:var(--accent)}
+summary.it:hover b{color:var(--accent)}
+summary.it:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+details .how{margin-top:6px;padding:10px 12px;background:var(--soft);border-radius:8px}
+.items>li{gap:0}
+@media (prefers-reduced-motion:reduce){summary.it::after{transition:none}}
+footer{color:var(--sub);font-size:12.5px;border-top:1px solid var(--line);padding-top:18px}
+
+/* できること */
+.offer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.offer-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.offer-card .no{font-family:var(--f-mono);font-size:12px;color:var(--accent)}
+.offer-card h3{font-size:18px}
+.offer-card ul{margin:0;padding-left:1.1em;font-size:14px;color:var(--sub)}
+.offer-card ul li{margin:2px 0}
+.offer-card .proof{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;display:flex;gap:8px;align-items:baseline}
+.offer-card .proof b{font-family:var(--f-mono);font-size:11px;color:var(--accent);letter-spacing:.08em;white-space:nowrap}
+
+/* 成果：時間とお金 */
+.impact-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:18px}
+.impact-top .stat .v{color:var(--accent)}
+.ba{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ba-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.8fr) minmax(0,1fr) 64px 84px;gap:12px;padding:11px 18px;border-top:1px solid var(--line);align-items:center;font-size:14px}
+.ba-row.head{background:var(--soft);font-size:12px;color:var(--sub);border-top:0;font-weight:700;padding-block:8px}
+.ba-row .task b{display:block;font-size:14.5px}
+.ba-row .task span{font-size:12px;color:var(--sub)}
+.ba-row .before{color:var(--human);font-size:13.5px}
+.ba-row .after{color:var(--auto);font-size:13.5px;font-weight:700}
+.ba-row .num,.ba-row .save{font-family:var(--f-mono);text-align:right;font-variant-numeric:tabular-nums}
+.ba-row .save{color:var(--accent);font-weight:700;font-size:15px}
+.ba-row.total{background:var(--accent-soft);font-weight:700}
+.ba-note{font-size:12.5px;color:var(--sub);padding:10px 18px;border-top:1px solid var(--line)}
+.cost{margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:14px 18px;background:var(--panel)}
+.cost b{font-family:var(--f-display);font-size:16px;color:var(--accent);white-space:nowrap}
+.cost ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px}
+.cost ul li::before{content:"・";color:var(--accent)}
+
+/* Claude Code の組み立て */
+.arch{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:start}
+.layers{display:flex;flex-direction:column;gap:8px}
+.layer{--c:var(--accent);display:grid;grid-template-columns:104px minmax(0,1fr) 72px;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:12px 16px}
+.layer.safe{--c:var(--human);background:var(--human-bg)}
+.layer .lv{font-family:var(--f-display);font-weight:900;font-size:16px;color:var(--c);line-height:1.3}
+.layer .lv small{display:block;font-family:var(--f-mono);font-weight:500;font-size:10.5px;color:var(--sub);letter-spacing:.04em}
+.layer .ld{font-size:13.5px;color:var(--sub);line-height:1.6}
+.layer .ld .code{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.layer .ld code{font-family:var(--f-mono);font-size:11px;background:var(--soft);padding:1px 7px;border-radius:5px;color:var(--ink);white-space:nowrap}
+.layer.safe .ld code{background:var(--panel)}
+.layer .ln{font-family:var(--f-mono);font-size:22px;text-align:right;line-height:1.1;font-variant-numeric:tabular-nums}
+.layer .ln small{display:block;font-size:11px;color:var(--sub);font-family:var(--f-body)}
+.arch-flow{font-size:12.5px;color:var(--sub);text-align:center;font-family:var(--f-mono);margin:-2px 0}
+.principles{list-style:none;margin:0;padding:0;counter-reset:p;display:flex;flex-direction:column}
+.principles li{counter-increment:p;display:grid;grid-template-columns:26px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.principles li:first-child{border-top:0;padding-top:0}
+.principles li::before{content:counter(p);width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-family:var(--f-mono);font-size:12px;display:grid;place-items:center}
+.principles b{display:block;font-size:14.5px}
+.principles span{font-size:13px;color:var(--sub)}
+
+
+@media (max-width:860px){
+  .hero,.team,.arch{grid-template-columns:1fr}
+  .offer{grid-template-columns:1fr}
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .node:nth-child(2)::after{display:none}
+  .areas,.rules,.timeline{grid-template-columns:1fr}
+  .rules{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .flow,.rules,.agents,.stopped{grid-template-columns:1fr}
+  .node::after{display:none}
+  .guard{grid-template-columns:1fr;gap:8px}
+  .chars{grid-template-columns:1fr}
+  .impact-top{grid-template-columns:1fr}
+  .cost{grid-template-columns:1fr;gap:6px}
+  .ba-row.head{display:none}
+  .ba-row{grid-template-columns:1fr 1fr;gap:4px 12px}
+  .ba-row .task{grid-column:1/-1}
+  .ba-row>[data-k]::before{content:attr(data-k);display:block;font-family:var(--f-body);font-size:11px;font-weight:400;color:var(--sub)}
+  .ba-row .num,.ba-row .save{text-align:left}
+  .layer{grid-template-columns:1fr auto}
+  .layer .ld{grid-column:1/-1;grid-row:2}
+}
+
+/* やっていること：縦積み＋1行1仕組み */
+.areas{grid-template-columns:1fr}
+.who-key{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:-6px 0 18px;font-size:12.5px}
+.who-key>span[class^="k-"]{padding:3px 10px 3px 8px;border-radius:7px;border-left:4px solid var(--kc);background:var(--kb);color:var(--ink);font-weight:700}
+.agent-key{padding:2px 10px;border-radius:7px;border:2px solid var(--ink);color:var(--sub)}
+.dot-key{color:var(--sub);display:inline-flex;align-items:center;gap:6px}
+.k-ai{--kc:var(--auto);--kb:var(--auto-bg)}.k-pg{--kc:var(--ask);--kb:var(--ask-bg)}.k-ck{--kc:var(--c-ops);--kb:var(--ops-bg)}.k-hm{--kc:var(--human);--kb:var(--human-bg)}
+.d-ai,.d-pg,.d-ck,.d-hm{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:5px;vertical-align:1px}
+.d-ai{background:var(--auto)}.d-pg{background:var(--ask)}.d-ck{background:var(--c-ops)}.d-hm{background:var(--human)}
+.items>li.row{display:grid;grid-template-columns:210px minmax(0,1fr);gap:8px 20px;align-items:start;padding:14px 0}
+.row-name{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding-top:4px}
+.row-name b{font-size:15.5px;line-height:1.45}
+.row-flow{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.row-wait{font-size:13px;color:var(--sub);padding-top:6px}
+.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 0}
+.chips li{display:inline-flex;align-items:center;font-size:13.5px;font-weight:700;line-height:1.4;padding:6px 11px 6px 9px;border-radius:8px;border-left:4px solid var(--kc);background:var(--kb);color:var(--ink);cursor:help}
+.chips li.agent{outline:2px solid var(--ink);outline-offset:-2px}
+.chips li+li{margin-left:22px;position:relative}
+.chips li+li::before{content:"→";position:absolute;left:-18px;color:var(--sub);font-weight:400;font-family:var(--f-mono)}
+.row .loop{margin-top:0}
+.row-pic{grid-column:2;display:flex;flex-wrap:wrap;gap:10px;min-width:0}
+.row-pic .shot{width:fit-content;max-width:100%}
+.row-pic .shot img{height:150px;width:auto;max-width:100%;object-fit:cover;object-position:top}
+.row-pic .shot figcaption{padding:6px 10px 7px;font-size:11.5px;width:0;min-width:100%;box-sizing:border-box}
+.row-pic .shot figcaption b{font-size:12.5px}
+.area>summary{padding:16px 20px;background:var(--tint);list-style:none;cursor:pointer;position:relative;padding-right:60px}
+.area>summary::-webkit-details-marker{display:none}
+.area>summary h3{font-size:20px}
+.area>summary::after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--f-mono);font-size:16px;color:var(--c);transition:transform .2s}
+.area[open]>summary::after{transform:translateY(-50%) rotate(45deg)}
+.area[open]>summary{border-bottom:1px solid var(--line)}
+.area>summary:hover h3{color:var(--c)}
+.area>summary:focus-visible{outline:2px solid var(--c);outline-offset:-2px}
+.areas{gap:12px}
+details.area{display:block}
+@media (prefers-reduced-motion:reduce){.area>summary::after{transition:none}}
+
+/* 大きい項目：数字と写真を左右に・流れ図は横に */
+@media (min-width:861px){
+  .feature-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px 22px;align-items:start}
+  .feature-body>*{grid-column:1}
+  .feature-body>.shot,.feature-body>.shots{grid-column:2;grid-row:1/span 4;margin-top:0}
+  .feature-body>.wf-box{grid-column:1/-1}
+  .wf-box ol.wf{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px}
+  .wf-box .wf li{padding:36px 0 0}
+  .wf-box .wf li::after{left:32px;right:-12px;top:12px;bottom:auto;width:auto;height:2px}
+  .wf-box .wf li:last-child::after{display:none}
+  .wf-box .wf summary{padding-right:0}
+  .wf-box .wf summary::after{left:30px;right:auto;top:-35px;padding:0 4px;background:var(--panel);line-height:1.2;z-index:2}
+  .wf-box .wf li b{font-size:14px}
+  .wf-box .wf details p{font-size:12.5px}
+  .wf-box .wf .ag{margin:4px 0 0;display:table}
+}
+@media (max-width:860px){
+  .items>li.row{grid-template-columns:1fr}
+  .row-pic{grid-column:auto}
+  .row-pic .shot{width:100%}
+  .row-pic .shot img{height:auto;width:100%}
+  .row-pic .shot figcaption{width:auto}
+}
+@media (max-width:560px){
+  .chips li+li{margin-left:0}
+  .chips li+li::before{display:none}
+  .chips{gap:6px}
+}
+.pic-toggle{grid-column:2;min-width:0}
+.pic-toggle>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--sub);padding:3px 10px;border:1px solid var(--line);border-radius:99px;background:var(--panel)}
+.pic-toggle>summary::-webkit-details-marker{display:none}
+.pic-toggle>summary::before{content:"▸";font-size:11px;transition:transform .2s}
+.pic-toggle[open]>summary::before{transform:rotate(90deg)}
+.pic-toggle>summary span{font-family:var(--f-mono);font-weight:400;font-size:11px}
+.pic-toggle>summary:hover{color:var(--ink);border-color:var(--sub)}
+.pic-toggle>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pic-toggle[open]>summary{margin-bottom:10px}
+@media (max-width:860px){.pic-toggle{grid-column:auto}}
+@media (prefers-reduced-motion:reduce){.pic-toggle>summary::before{transition:none}}
+
+/* 小さい項目：クリックで流れ図を開く */
+.items>li.row{display:block;padding:0}
+.items>li.row+li.row{border-top:1px dashed var(--line)}
+.row-d>summary.row-name{list-style:none;cursor:pointer;flex-direction:row;align-items:center;gap:10px;padding:13px 44px 13px 0;position:relative;border-radius:6px}
+.row-d>summary.row-name::-webkit-details-marker{display:none}
+.row-d>summary.row-name::after{content:"+";position:absolute;right:6px;top:50%;transform:translateY(-50%);font-family:var(--f-mono);font-size:17px;color:var(--sub);transition:transform .2s}
+.row-d[open]>summary.row-name::after{transform:translateY(-50%) rotate(45deg);color:var(--c)}
+.row-d>summary.row-name:hover b{color:var(--c)}
+.row-d>summary.row-name:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.row-body{display:flex;flex-direction:column;gap:10px;margin:0 0 16px;padding:14px 16px;background:var(--tint);border-radius:12px}
+.row-body>.row-flow{gap:8px}
+.row-body .pic-toggle,.row-body .row-pic{grid-column:auto}
+@media (prefers-reduced-motion:reduce){.row-d>summary.row-name::after{transition:none}}
+
+/* AIの1日：時刻の縦軸 × 分野4列 */
+.day{display:grid;grid-template-columns:64px repeat(4,minmax(0,1fr));column-gap:12px;grid-auto-rows:minmax(34px,auto)}
+.day .s{--c:var(--c-sns);--t:var(--human-bg)}.day .bl{--c:var(--c-blog);--t:var(--accent-soft)}.day .w{--c:var(--c-work);--t:var(--ask-bg)}.day .o{--c:var(--c-ops);--t:var(--ops-bg)}
+.day-h{font-family:var(--f-display);font-weight:700;font-size:14px;color:var(--c);padding:0 0 8px;display:flex;align-items:center;gap:7px;}
+.day-h.s::before,.day-h.bl::before,.day-h.w::before,.day-h.o::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+.hl{grid-column:1/-1;border-top:1px solid var(--line);pointer-events:none}
+.hl span{display:block;font-family:var(--f-mono);font-size:12.5px;color:var(--sub);padding-top:8px;font-variant-numeric:tabular-nums}
+.hl.allday{background:color-mix(in srgb,var(--accent) 16%,var(--panel));border:1.5px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:10px}
+.day .cell[style*="grid-row:2;"]{padding:8px 6px 8px 0}
+.day .cell[style*="grid-row:2;"] .ev{background:var(--panel)}
+.hl.allday span{font-family:var(--f-body);font-weight:700;color:var(--accent);padding-left:10px;padding-top:10px}
+.hl.night{background:color-mix(in srgb,var(--soft) 55%,transparent)}
+.cell{display:flex;flex-direction:column;gap:5px;padding:6px 0;position:relative;z-index:1;min-width:0}
+.ev{font-size:13px;line-height:1.45;padding:5px 9px;border-left:3px solid var(--c);background:var(--t);border-radius:6px;color:var(--ink)}
+.ev b{display:block;font-family:var(--f-mono);font-size:11.5px;color:var(--c);font-weight:700}
+.band{position:relative;z-index:1;margin:6px 0;padding:6px 9px;border-left:3px solid var(--c);border-radius:6px;font-size:13px;line-height:1.45;background:repeating-linear-gradient(180deg,var(--t) 0 10px,color-mix(in srgb,var(--t) 55%,transparent) 10px 20px)}
+.band b{display:block;font-family:var(--f-mono);font-size:11.5px;color:var(--c)}
+.quiet{align-self:center;font-size:12.5px;color:var(--sub);padding:6px 0}
+.day-legend{display:none;margin:0 0 12px}
+@media (max-width:700px){
+  .day{display:flex;flex-direction:column}
+  .day>*{order:var(--o,5000)}
+  .day .cell{display:contents}
+  .day .cell>.ev{order:var(--o);margin:3px 0}
+  .day-h{display:none}
+  .day-legend{display:flex}
+  .hl{border-top:1px solid var(--line);margin-top:6px}
+  .hl.allday{border-radius:6px}
+  .hl span{padding:6px 0 4px}
+  .hl.allday span{padding:6px 8px}
+  .cell{padding:3px 0}
+  .band{margin:4px 0}
+  .quiet{padding:2px 0 6px;align-self:flex-start}
+  .day .cell[style*="grid-row:2;"] .ev{background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+}
+
+/* AIの1日：縦線に点が並ぶタイムライン */
+.day2{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px 24px 18px}
+.day2 .s{--c:var(--c-sns);--t:var(--human-bg)}.day2 .bl{--c:var(--c-blog);--t:var(--accent-soft)}.day2 .w{--c:var(--c-work);--t:var(--ask-bg)}.day2 .o{--c:var(--c-ops);--t:var(--ops-bg)}
+.allday{grid-column:2;grid-row:1;position:sticky;top:16px;background:color-mix(in srgb,var(--accent) 12%,var(--panel));border:1.5px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:12px;padding:14px 16px}
+.allday h3{font-size:16px;color:var(--accent);display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.allday h3 span{font-size:12px;font-weight:400;color:var(--sub)}
+.allday ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.allday li{font-size:13.5px;line-height:1.5;background:var(--panel);border-left:3px solid var(--c);border-radius:6px;padding:6px 10px}
+.allday li em,.vt .x em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--c);border:1px solid currentColor;border-radius:99px;padding:0 7px;margin-left:8px;white-space:nowrap;vertical-align:1px;opacity:.85}
+.vt{list-style:none;margin:0;padding:0}
+.vt.main{grid-column:1;grid-row:1}
+.vt li,.range-h{display:grid;grid-template-columns:60px 28px minmax(0,1fr);align-items:start}
+.vt .t{font-family:var(--f-mono);font-size:13px;color:var(--c,var(--sub));font-weight:700;text-align:right;padding:14px 0;font-variant-numeric:tabular-nums}
+.vt i{position:relative;align-self:stretch}
+.vt i::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--line)}
+.vt i::after{content:"";position:absolute;left:50%;top:18px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--panel)}
+.vt.main>li:first-child>i::before{top:18px}
+.vt.main>li:last-child>i::before{bottom:auto;height:24px}
+.vt .x{font-size:15px;line-height:1.55;padding:12px 0 12px 4px}
+.vt li.quiet .t{color:var(--sub);font-weight:400}
+.vt li.quiet i::before{background:none;border-left:2px dashed var(--line);width:0}
+.vt li.quiet i::after{display:none}
+.vt li.quiet .x{color:var(--sub);font-size:13.5px;padding:24px 0 24px 4px}
+.vt li.range{display:block;background:repeating-linear-gradient(135deg,var(--t) 0 8px,color-mix(in srgb,var(--t) 50%,var(--panel)) 8px 16px);border-radius:12px;margin:6px 0}
+.vt li.range .vt li{background:none}
+.range-h .x b{color:var(--c)}
+.range-h i::after{width:14px;height:14px;margin-left:-7px;top:17px;border-radius:4px}
+.vt li.range .vt .x{font-size:14.5px}
+.vt li.range .vt li .x{background:var(--panel);border-radius:8px;padding:8px 10px;margin:6px 12px 6px 4px}
+@media (max-width:860px){
+  .day2{grid-template-columns:1fr;padding:18px 14px 12px}
+  .allday{grid-column:1;grid-row:1;position:static}
+  .vt.main{grid-column:1;grid-row:2}
+  .vt li,.range-h{grid-template-columns:48px 22px minmax(0,1fr)}
+  .vt .t{font-size:12px}
+  .vt .x{font-size:14px}
+}
+
+/* AI講師としての実績 */
+.teach{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.tc-top{display:flex;align-items:center;gap:10px}
+.tc-top h3{font-size:19px;margin:0}
+.tc-kind{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:2px 10px}
+.tc-num{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tc-num b{font-family:var(--f-mono);font-size:44px;line-height:1.05;color:var(--accent);font-variant-numeric:tabular-nums}
+.tc-num b small{font-size:18px;margin-left:2px}
+.tc-num span{font-size:15px;color:var(--ink);font-weight:700}
+.tc-sub{margin:6px 0 0;font-size:12.5px;color:var(--sub);font-weight:700}
+.tc-who{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.tc-who li{font-size:13.5px;background:var(--soft);border-radius:8px;padding:4px 10px}
+.tc-do{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.tc-do li{font-size:14px;line-height:1.55;background:var(--soft);border-radius:8px;padding:8px 12px}
+.tc-do li b{display:block;font-size:12.5px;color:var(--accent)}
+@media (max-width:700px){
+  .teach{grid-template-columns:1fr}
+  .tc{padding:16px}
+  .tc-num b{font-size:38px}
+}
+
+.tc-next{border:1.5px dashed color-mix(in srgb,var(--accent) 55%,transparent);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.tc-next b{font-size:14px}
+.tc-next-tag{align-self:flex-start;font-size:11.5px;font-weight:700;color:var(--accent);border:1px solid currentColor;border-radius:99px;padding:0 8px}
+.tc-steps{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0}
+.tc-steps li{font-size:13px;background:var(--accent-soft);border-radius:7px;padding:4px 10px}
+.tc-steps li+li{margin-left:20px;position:relative}
+.tc-steps li+li::before{content:"→";position:absolute;left:-15px;color:var(--sub)}
+
+.tc-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tc-tags span{font-size:12.5px;background:var(--panel);border-radius:7px;padding:2px 9px}
+
+.faces{justify-self:end;align-self:center;display:flex;gap:16px;width:min(100%,460px)}
+.mascot{margin:0;flex:1 1 0;min-width:0}
+.mascot img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;border:6px solid var(--panel);box-shadow:0 0 0 1px var(--line),0 14px 34px rgba(0,0,0,.10)}
+@media (max-width:860px){.hero{gap:16px}.faces{justify-self:start;order:-1;width:236px;gap:12px}.mascot img{border-width:4px}}
+
+/* 顔写真と柴犬：ふわふわ浮かぶ */
+@keyframes fuwa{0%,100%{transform:translate(0,0) rotate(-2deg)}25%{transform:translate(3px,-9px) rotate(0deg)}50%{transform:translate(0,-14px) rotate(2deg)}75%{transform:translate(-3px,-6px) rotate(0deg)}}
+.faces .mascot{animation:fuwa 5.5s ease-in-out infinite;will-change:transform}
+.faces .mascot:nth-child(2){animation-duration:6.6s;animation-delay:-2.4s;margin-top:28px}
+@media (prefers-reduced-motion:reduce){.faces .mascot{animation:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<!-- HERO -->
+<header class="hero">
+  <div>
+    <h1>木田健太郎の<br><em>Claude Code</em> 活用</h1>
+    <p class="lead">仕事を「AI・プログラム・自動チェック・人」に分けて設計し、Claude Code で毎日動かしています。</p>
+    <div class="who">
+      <span class="tag">教育・指導歴14年</span>
+      <span class="tag">法人向け生成AI研修 講師（3社）</span>
+      <span class="tag">自分の Mac 1台で運用</span>
+      <span class="tag">2026年12月2日時点</span>
+    </div>
+  </div>
+  <div class="faces">
+    <figure class="mascot"><img src="ai-katsuyo-img/kida.jpg" alt="木田健太郎の顔写真" width="640" height="640"></figure>
+    <figure class="mascot"><img src="ai-katsuyo-img/shiba.jpg" alt="木田のアイコン（丸メガネの柴犬）" width="640" height="640"></figure>
+  </div>
+</header>
+
+<div class="secs">
+<p class="hint">見出しをクリックすると、中身が開きます。</p>
+
+<!-- ALL -->
+<details class="sec" open>
+  <summary class="sec-head">
+    <h2>自動化している仕事の一覧</h2></summary>
+
+  <div class="areas">
+
+    <details class="area" style="--c:var(--c-sns)">
+      <summary class="area-head"><h3>SNS の運用</h3><span class="n">6件</span></summary>
+      <ul class="items">
+        <li class="feature">
+          <details open><summary class="it"><b>商品紹介の TikTok（受託・2アカウント）</b><span class="pill p-auto">全自動</span></summary><div class="feature-body">
+          <div class="kpis">
+            <div class="kpi"><div class="kv">143<small>万回</small></div><div class="kk">11月の再生数（2つ合計）</div></div>
+            <div class="kpi"><div class="kv">984<small>人</small></div><div class="kk">フォロワー（2つ合計）</div></div>
+            <div class="kpi"><div class="kv">10<small>万回超え</small></div><div class="kk">の動画が2本</div></div>
+          </div>
+          <div class="months" aria-label="月ごとの再生数（2つ合計）">
+            <div class="mrow"><span>9月</span><div class="bar"><i style="--w:6.7%"></i></div><em>9.6万</em></div>
+            <div class="mrow"><span>10月</span><div class="bar"><i style="--w:19.7%"></i></div><em>28.3万</em></div>
+            <div class="mrow"><span>11月</span><div class="bar"><i style="--w:100%"></i></div><em>143.3万</em></div>
+          </div>
+          <div class="chart-head"><span>フォロワーの推移</span><span class="key"><i class="a"></i>1つ目（9/22開始）<i class="b"></i>2つ目（10/29開始）</span></div>
+          <div class="chart"><svg viewBox="0 0 640 178" class="growth" role="img" aria-label="フォロワー数の推移。1つ目のアカウントは9月22日の2人から12月2日に657人、2つ目は10月29日の0人から327人">
+<line x1="44" x2="564" y1="150.0" y2="150.0" class="g"/><text x="38" y="154.0" text-anchor="end" class="tx">0</text><line x1="44" x2="564" y1="111.7" y2="111.7" class="g"/><text x="38" y="115.7" text-anchor="end" class="tx">200</text><line x1="44" x2="564" y1="73.4" y2="73.4" class="g"/><text x="38" y="77.4" text-anchor="end" class="tx">400</text><line x1="44" x2="564" y1="35.1" y2="35.1" class="g"/><text x="38" y="39.1" text-anchor="end" class="tx">600</text><text x="109.9" y="170" text-anchor="middle" class="tx">10月</text><text x="337.0" y="170" text-anchor="middle" class="tx">11月</text><text x="556.7" y="170" text-anchor="middle" class="tx">12月</text>
+<polygon points="44,150 44.0,149.6 73.3,144.4 102.6,135.6 131.9,134.3 161.2,133.2 190.5,125.3 219.8,119.6 249.1,116.7 278.4,105.4 307.7,97.5 337.0,93.1 366.3,87.2 395.5,81.7 424.8,70.4 454.1,62.5 483.4,46.2 512.7,36.3 542.0,25.2 564.0,24.2 564.0,150" class="ar"/>
+<polyline points="44.0,149.6 73.3,144.4 102.6,135.6 131.9,134.3 161.2,133.2 190.5,125.3 219.8,119.6 249.1,116.7 278.4,105.4 307.7,97.5 337.0,93.1 366.3,87.2 395.5,81.7 424.8,70.4 454.1,62.5 483.4,46.2 512.7,36.3 542.0,25.2 564.0,24.2" class="ln a"/>
+<polyline points="315.0,150.0 344.3,149.4 373.6,148.9 402.9,148.7 432.2,140.6 461.5,127.2 490.8,111.3 520.1,98.9 549.4,88.9 564.0,87.4" class="ln b"/>
+<circle cx="564.0" cy="24.2" r="4" class="dt a"/><circle cx="564.0" cy="87.4" r="4" class="dt b"/>
+<text x="572.0" y="28.2" class="lb a">657人</text>
+<text x="572.0" y="91.4" class="lb b">327人</text>
+</svg></div>
+          <figure class="shot item-shots"><button type="button"><img src="ai-katsuyo-img/report_tiktok.jpg" alt="毎朝 Slack に届く報告" loading="lazy" width="1200" height="660"></button><figcaption><b style="display:inline">毎朝 Slack に届く報告</b>　1つ目のアカウントの30日分（名前はぼかし）</figcaption></figure>
+          <div class="wf-box">
+            <div class="wf-head"><span>AIがやっている作業の流れ</span><span class="wf-sub">1日2本 × 2アカウント</span></div>
+            <ol class="wf"><li data-n="1"><details><summary><b>今日の投稿の材料をそろえる</b><div class="tgs"><span class="tg pg">ブラウザ自動操作</span></div></summary><p>その日の投稿に使う写真・文章・ハッシュタグ・音を自動で集めて、1本分にまとめる</p></details></li><li data-n="2"><details><summary><b>スライド画像を作る</b><div class="tgs"><span class="tg pg">画像処理</span><span class="tg pg">Mac の画像認識</span></div></summary><p>写真に日本語の文字を入れ、読みやすい位置と大きさに自動で配置する。顔やスマホ画面にはかからないように置く</p></details></li><li data-n="3"><details><summary><b>投稿前に自動チェック</b><div class="tgs"><span class="tg ck">自動チェック</span></div></summary><p>文字があふれる・はみ出す、1枚目が直近5投稿と同じ写真 → 別の素材に自動で差し替える（1日2回まで）</p></details></li><li data-n="4"><details><summary><b>TikTok に投稿</b><div class="tgs"><span class="tg pg">ブラウザ自動操作</span></div></summary><p>写真を1枚ずつアップし、ハッシュタグと指定の音をつける。投稿は1アカウント1日2本まで</p></details></li><li data-n="5"><details><summary><b>投稿を記録する</b><div class="tgs"><span class="tg pg">ブラウザ自動操作</span></div></summary><p>投稿の URL を控えて、その日の作業を「完了」にする</p></details></li><li data-n="6"><details><summary><b>コメントに返信</b><div class="tgs"><span class="tg ai">返信役</span><span class="tg ai">送信前チェック役</span></div></summary><p>毎朝、新しいコメントを読んで返信文を作る → 別のAIが送る前にチェックし、OK のものだけ送る</p></details></li><li data-n="7"><details><summary><b>数字を集めて報告</b><div class="tgs"><span class="tg ai">報告役</span></div></summary><p>毎朝6時、再生数・フォロワー・コメントを集めて、前日比とグラフつきで Slack へ</p></details></li></ol><div class="loop">↺ ひっかかったら差し替えて ② からやり直し</div>
+            <div class="wf-note"><b>止まっても自動で復旧</b>止まった投稿は次の回に拾い直す・二重投稿なし・ログイン切れは通知</div>
+            <div class="tech"><b>使った技術</b><code>Python</code><code>Playwright（ブラウザ操作）</code><code>Pillow（画像）</code><code>macOS Vision（顔・画面の位置）</code><code>launchd</code><code>サブエージェント</code></div>
+          </div>
+        </div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>家族の外遊び TikTok</b><span class="pill p-auto">全自動</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-ai" title="撮りためた家族の写真から、その日のテーマに合うものを選ぶ（進行役）">写真を選ぶ</li><li class="k-ai" title="8枚分の文章。表紙は4行まで。クイズ・実録・保存版など型を変えて試す（書き役）">原稿を書く</li><li class="k-ai agent" title="ぼーっと見ていてもわかる言葉か、別のAIが1行ずつ確かめる（言葉チェック役）">やさしい言葉チェック</li><li class="k-ai" title="翌日の朝・夜2本を予告。返信ひとつで止められる（予告役 / 止めるのは人）">Slack で予告<i class="d-hm" aria-label="人も関わる"></i></li><li class="k-pg" title="朝と夜に1本ずつ TikTok へ投稿（投稿プログラム）">自動で投稿</li></ol><div class="loop">↺ 毎週月曜に数字とコメントを見て、方向を直す</div></div><div class="row-pic"><figure class="shot"><button type="button"><img src="ai-katsuyo-img/family_slides.jpg" alt="実際の投稿" loading="lazy" width="1080" height="720"></button><figcaption><b style="display:inline">実際の投稿</b>　2歳の声かけシリーズの8枚</figcaption></figure></div></div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>AIキャラ5人組の TikTok</b><span class="pill p-auto">全自動</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-ai" title="1話完結で、1枚目に思わず止まる一言を入れる（書き役）">ネタと原稿</li><li class="k-pg" title="Mac の中の画像生成（ComfyUI）で、5人を同じ画風で描く。重い処理は夜だけ（ローカル画像生成）">絵を用意する</li><li class="k-pg" title="いつも4本以上の在庫を切らさないように補充（在庫管理）">在庫に積む</li><li class="k-pg" title="朝と夜に1本ずつ投稿（投稿プログラム）">自動で投稿</li></ol><div class="loop">↺ 毎週木曜に振り返って、作り方を直す</div></div><div class="row-pic"><figure class="shot"><button type="button"><img src="ai-katsuyo-img/itsutsuiro_slides.jpg" alt="実際の投稿" loading="lazy" width="1600" height="556"></button><figcaption><b style="display:inline">実際の投稿</b>　1話完結のスライド</figcaption></figure></div></div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>Threads：中学生の親向け</b><span class="pill p-auto">全自動</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-ai" title="毎週金曜、数字を見て作戦を更新する（分析役）">週1の振り返り</li><li class="k-ai agent" title="翌週の21本を書き、わかりやすい言葉かチェックして予約に積む（書き役 / 言葉チェック役）">1週間分の原稿</li><li class="k-pg" title="1時間ごとに予約を見て投稿（投稿プログラム）">自動で投稿</li><li class="k-ai agent" title="自分の投稿に来たリプへ、2時間おきに返信。送る前に別のAIがチェック（返信役 / 送信前チェック役）">リプに返信</li><li class="k-ai agent" title="中学生の子育てに悩む投稿へ、塾講師の経験から役に立つ一言を返す。宣伝・リンク・連絡先は入れず、1日の数にも上限をつける（回答役 / 送信前チェック役 / 自動チェック）">子育ての悩みに答える<i class="d-ck" aria-label="チェックも関わる"></i></li></ol></div></div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>Threads：終活・マナー</b><span class="pill p-auto">全自動</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-ai" title="葬儀・法事・喪中のマナーの投稿を書いて予約に積む（書き役）">投稿を用意する</li><li class="k-pg" title="1日2本。中学生の親向けと同じ投稿プログラムを使い回す（投稿プログラム）">自動で投稿</li><li class="k-ai" title="葬儀や法事のマナーに迷っている投稿へ、答えを短く返す。宣伝・リンクは入れず、送る直前に機械で確かめる（回答役 / 自動チェック）">マナーの質問に答える<i class="d-ck" aria-label="チェックも関わる"></i></li></ol></div></div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>4コマ漫画の Instagram</b><span class="pill p-off">準備中</span></summary><div class="row-body"><div class="row-flow"><span class="row-wait">自動投稿のしかたを検討中</span></div></div></details></li>
+      </ul>
+    </details>
+
+    <details class="area" style="--c:var(--c-blog)">
+      <summary class="area-head"><h3>記事・ブログ</h3><span class="n">5件</span></summary>
+      <ul class="items">
+        <li class="feature teal">
+          <details open><summary class="it"><b>終活ブログ（自分のサイト）</b><span class="pill p-auto">全自動</span></summary><div class="feature-body">
+          <div class="kpis">
+            <div class="kpi"><div class="kv">4,419<small>回</small></div><div class="kk">直近28日の閲覧数</div></div>
+            <div class="kpi"><div class="kv">5.9<small>万回</small></div><div class="kk">直近28日に Google 検索で表示</div></div>
+            <div class="kpi"><div class="kv">194<small>本</small></div><div class="kk">公開中の記事（10〜11月で100本）</div></div>
+          </div>
+          <div class="months" aria-label="28日ごとの閲覧数">
+            <div class="mrow"><span>〜10/7</span><div class="bar"><i style="--w:37%"></i></div><em>1,634</em></div>
+            <div class="mrow"><span>〜11/4</span><div class="bar"><i style="--w:62.8%"></i></div><em>2,775</em></div>
+            <div class="mrow"><span>〜12/1</span><div class="bar"><i style="--w:100%"></i></div><em>4,419</em></div>
+          </div>
+          <div class="chart-head"><span>週ごとの推移</span><span class="key"><i class="a"></i>閲覧数<i class="b"></i>検索からのクリック</span></div>
+          <div class="chart"><svg viewBox="0 0 640 178" class="growth" role="img" aria-label="週ごとの閲覧数と検索からのクリック。9月28日の週は閲覧452回・クリック210回、11月23日の週は閲覧1,308回・クリック554回">
+<line x1="48" x2="548" y1="150.0" y2="150.0" class="g"/><text x="42" y="154.0" text-anchor="end" class="tx">0</text><line x1="48" x2="548" y1="111.7" y2="111.7" class="g"/><text x="42" y="115.7" text-anchor="end" class="tx">400</text><line x1="48" x2="548" y1="73.4" y2="73.4" class="g"/><text x="42" y="77.4" text-anchor="end" class="tx">800</text><line x1="48" x2="548" y1="35.1" y2="35.1" class="g"/><text x="42" y="39.1" text-anchor="end" class="tx">1,200</text><text x="48.0" y="170" text-anchor="middle" class="tx">9/28</text><text x="173.0" y="170" text-anchor="middle" class="tx">10/12</text><text x="298.0" y="170" text-anchor="middle" class="tx">10/26</text><text x="423.0" y="170" text-anchor="middle" class="tx">11/9</text><text x="548.0" y="170" text-anchor="middle" class="tx">11/23</text>
+<polygon points="48,150 48.0,106.7 110.5,101.7 173.0,89.7 235.5,90.4 298.0,66.2 360.5,57.3 423.0,60.1 485.5,48.9 548.0,24.8 548.0,150" class="ar"/>
+<polyline points="48.0,106.7 110.5,101.7 173.0,89.7 235.5,90.4 298.0,66.2 360.5,57.3 423.0,60.1 485.5,48.9 548.0,24.8" class="ln a"/>
+<polyline points="48.0,129.9 110.5,132.9 173.0,129.1 235.5,128.9 298.0,115.4 360.5,111.0 423.0,114.1 485.5,107.6 548.0,97.0" class="ln b"/>
+<circle cx="548.0" cy="24.8" r="4" class="dt a"/><circle cx="548.0" cy="97.0" r="4" class="dt b"/>
+<text x="556.0" y="28.8" class="lb a">1,308</text>
+<text x="556.0" y="101.0" class="lb b">554</text>
+</svg></div>
+          <div class="shots"><figure class="shot crop"><button type="button"><img src="ai-katsuyo-img/blog_top.jpg" alt="公開中のサイト" loading="lazy" width="1400" height="984"></button><figcaption><b style="display:inline">公開中のサイト</b>　トップページ（194本）</figcaption></figure><figure class="shot crop"><button type="button"><img src="ai-katsuyo-img/blog_diagram.jpg" alt="記事の図解" loading="lazy" width="1200" height="812"></button><figcaption><b style="display:inline">記事の図解</b>　1本に約2枚、AIが HTML で描く</figcaption></figure><figure class="shot crop"><button type="button"><img src="ai-katsuyo-img/blog_sp.jpg" alt="スマホで見た記事" loading="lazy" width="600" height="1298"></button><figcaption><b style="display:inline">スマホで見た記事</b>　結論 → 表 → 図解の順</figcaption></figure><figure class="shot crop"><button type="button"><img src="ai-katsuyo-img/report_blog.jpg" alt="毎朝届く報告" loading="lazy" width="1200" height="533"></button><figcaption><b style="display:inline">毎朝届く報告</b>　訪問者と検索の伸び</figcaption></figure></div>
+          <div class="wf-box">
+            <div class="wf-head"><span>AIがやっている作業の流れ</span><span class="wf-sub">毎朝9時に自動で開始</span></div>
+            <div class="wf-lane">A. 新しい記事を1本<span class="ag-note">①〜④は4人のAIエージェントが分業</span></div>
+            <ol class="wf"><li data-n="1"><details><summary><b>キーワードを選ぶ<span class="ag">エージェント分業 ①</span></b><div class="tgs"><span class="tg ai">調べ役</span></div></summary><p>Search Console と Google の上位10件を見て、競合が弱く「どこで買う」「即日」など次の行動につながるキーワードを根拠つきで選ぶ</p></details></li><li data-n="2"><details><summary><b>構成を作る<span class="ag">エージェント分業 ②</span></b><div class="tgs"><span class="tg ai">構成役</span></div></summary><p>読者・切り口・タイトル・見出し・図解2枚の案まで決める</p></details></li><li data-n="3"><details><summary><b>原稿を書く<span class="ag">エージェント分業 ③</span></b><div class="tgs"><span class="tg ai">書き役</span></div></summary><p>構成どおりに本文を書く。体験談は作らない。制度や金額は一次情報のリンクをつける</p></details></li><li data-n="4"><details><summary><b>校閲・ファクトチェック<span class="ag">エージェント分業 ④</span></b><div class="tgs"><span class="tg ai">チェック役</span></div></summary><p>書き役とは別のAIが、事実とルールを確かめて PASS か修正指示を返す</p></details></li><li data-n="5"><details><summary><b>公開と仕上げ</b><div class="tgs"><span class="tg ai">進行役</span><span class="tg pg">投稿スクリプト</span></div></summary><p>WordPress に公開。図解2枚・関連記事へのリンク・テーマに合う広告と PR 表記を入れる</p></details></li></ol><div class="loop">↺ FAIL なら ③ に戻して書き直し（最大3回）</div>
+            <div class="wf-lane">B. 既存の記事を1本書き直す</div>
+            <ol class="wf"><li data-n="1"><details><summary><b>伸びしろのある記事を探す</b><div class="tgs"><span class="tg ai">進行役</span></div></summary><p>Search Console の記事別の数字から、表示は多いのにクリックが少ない記事を選ぶ</p></details></li><li data-n="2"><details><summary><b>書き直す前の数字を残す</b><div class="tgs"><span class="tg pg">記録スクリプト</span></div></summary><p>表示・クリック・主な検索語3つの順位を記録</p></details></li><li data-n="3"><details><summary><b>直して確かめる<span class="ag">エージェント分業 ②→③→④</span></b><div class="tgs"><span class="tg ai">構成役</span><span class="tg ai">書き役</span><span class="tg ai">チェック役</span><span class="tg ck">反映後チェック</span></div></summary><p>改善案 → 書き直し → 別のAIがチェック。もとの見出しの文字と順番は変えない</p></details></li><li data-n="4"><details><summary><b>28日後に効果を測る</b><div class="tgs"><span class="tg pg">判定スクリプト</span><span class="tg hm">戻すかは人が判断</span></div></summary><p>サイト全体の伸びと比べて判定。下がったら勝手に戻さず「元に戻す案」を出す</p></details></li></ol>
+            <div class="wf-note"><b>毎朝6時に報告</b>閲覧数・検索の表示とクリックを自動で集めて Slack へ</div>
+            <div class="tech"><b>使った技術</b><code>定期タスク</code><code>サブエージェント4体</code><code>WordPress REST API</code><code>Search Console</code><code>Claude in Chrome</code></div>
+          </div>
+        </div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>家庭教師サイトのブログ</b><span class="pill p-auto">全自動</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-ai" title="ネタ帳の上から、まだ書いていないものを1つ（進行役）">ネタを選ぶ</li><li class="k-ai" title="保護者や生徒に向けた記事を書く（書き役）">書く</li><li class="k-ai" title="サイトの管理画面から投稿（ブラウザ操作）">公開する</li><li class="k-ai" title="公開したことと、ネタ切れが近いことを知らせる（報告役）">Slack で報告</li></ol></div></div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>note の記事</b><span class="pill p-ask">頼んだ時</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-ai agent" title="自分で作った仕組みや事例の材料を集める（調べ役）">取材</li><li class="k-ai agent" title="読者・切り口・見出し・図解の案（構成役）">構成</li><li class="k-ai agent" title="構成どおりに原稿を書く（書き役）">執筆</li><li class="k-ai agent" title="別のAIが採点して、合格か直す点を返す（チェック役）">編集長の採点</li><li class="k-ai" title="図解・見出し画像・目次をつけて note に公開（進行役 / 公開の合図は人）">仕上げて公開<i class="d-hm" aria-label="人も関わる"></i></li></ol><div class="loop">↺ 不合格なら ③ に戻す（最大3回）</div></div><div class="row-pic"><figure class="shot"><button type="button"><img src="ai-katsuyo-img/note_top.jpg" alt="note のページ" loading="lazy" width="1400" height="758"></button><figcaption><b style="display:inline">note のページ</b>　事例記事のマガジンつき</figcaption></figure></div></div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>Webメディアの執筆（受託）</b><span class="pill p-ask">頼んだ時</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-ai" title="クライアントの構成とルールを、そのまま守るルールとして渡す（進行役）">指示書を渡す</li><li class="k-ai agent" title="指示どおりの構成で原稿を書く（書き役）">書く</li><li class="k-ai agent" title="見出しごとの文字数を、目で数えずスクリプトで正確に（文字数チェック役 / 文字数スクリプト）">文字数を数える<i class="d-pg" aria-label="プログラムも関わる"></i></li><li class="k-ai agent" title="別のAIがルールと事実を確かめる（チェック役）">チェック</li></ol><div class="loop">↺ 直す点があれば ① に戻す</div></div></div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>メモの自動リンク</b><span class="pill p-auto">全自動</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-ai" title="毎晩22時、その日に増えたメモを見つける（整理役）">新しいメモを探す</li><li class="k-ai" title="中身を読んで、本当に関係のあるメモだけを選ぶ（整理役）">関係のあるメモを探す</li><li class="k-ai" title="両方向にリンクをつないで、何をつないだか報告（整理役）">リンクを張る</li></ol></div></div></details></li>
+      </ul>
+    </details>
+
+    <details class="area" style="--c:var(--c-work)">
+      <summary class="area-head"><h3>仕事の事務</h3><span class="n">8件</span></summary>
+      <ul class="items">
+        <li class="feature blue">
+          <details open><summary class="it"><b>仕事探しの自動化</b><span class="pill p-auto">全自動</span></summary><div class="feature-body">
+          <div class="wf-box">
+            <div class="wf-head"><span>AIがやっている作業の流れ</span><span class="wf-sub">2つのルートで毎日自動</span></div>
+            <div class="wf-lane">A. クラウドソーシング<span class="ag-note">1日4回</span></div>
+            <ol class="wf"><li data-n="1"><details><summary><b>案件を集める</b><div class="tgs"><span class="tg pg">収集スクリプト</span></div></summary><p>得意分野のキーワードで、クラウドワークスの新着案件を集める</p></details></li><li data-n="2"><details><summary><b>ルールでふるい落とす</b><div class="tgs"><span class="tg ck">除外ルール</span></div></summary><p>応募にお金がかかる・AI の使用禁止・アイコンもレビューもない依頼者・初心者歓迎、などの案件を機械的に外す</p></details></li><li data-n="3"><details><summary><b>AIが点数をつける<span class="ag role">AIの役わり分け ①</span></b><div class="tgs"><span class="tg ai">判定役</span></div></summary><p>残った案件をまとめて採点し、点数の高いものだけ詳しいページを読み込んで、もう一度判定する</p></details></li><li data-n="4"><details><summary><b>提案文を書く<span class="ag role">AIの役わり分け ②</span></b><div class="tgs"><span class="tg ai">提案文役</span></div></summary><p>案件ごとに提案文を書く。プロフィールに書いてある実績だけを使い、ない経験は書かない</p></details></li><li data-n="5"><details><summary><b>応募を送る</b><div class="tgs"><span class="tg pg">ブラウザ自動操作</span><span class="tg ck">送信前チェック</span></div></summary><p>条件に合った案件だけに応募する。送る文に連絡先や外部リンクが入っていないかを、送る直前に機械で確かめる</p></details></li><li data-n="6"><details><summary><b>メッセージを見回る<span class="ag role">AIの役わり分け ③</span></b><div class="tgs"><span class="tg ai">返信役</span><span class="tg ck">予約リンク検知</span><span class="tg hm">判断は人</span></div></summary><p>依頼者からの返事やスカウトを読んで、返信文を作って送る。日程・面談・外部ツールの話は送らずに止めて、人に回す</p></details></li><li data-n="7"><details><summary><b>面談・契約を知らせる</b><div class="tgs"><span class="tg pg">カレンダー登録</span><span class="tg ai">Slack 通知</span><span class="tg hm">作業は人</span></div></summary><p>面談が決まったらカレンダーに登録して Slack で知らせる。仮払いが済んだら「作業スタート」を知らせる</p></details></li></ol><div class="loop">↺ 判断が要るものは Slack で本人に知らせて待つ</div>
+            <div class="wf-lane">B. 求人サイト（Indeed・複業クラウド・Wantedly）<span class="ag-note">応募は月水金・返事は1日4回</span></div>
+            <ol class="wf"><li data-n="1"><details><summary><b>求人を探す</b><div class="tgs"><span class="tg ai">ブラウザ操作</span></div></summary><p>月・水・金に、3つの求人サイトで教育の経験が活きる在宅・業務委託の仕事を探す</p></details></li><li data-n="2"><details><summary><b>応募する<span class="ag">エージェント</span></b><div class="tgs"><span class="tg ai">応募役</span><span class="tg ai">送信前チェック役</span></div></summary><p>ルールに合うものに応募。送る前に別のAIがチェック</p></details></li><li data-n="3"><details><summary><b>返事を見回る</b><div class="tgs"><span class="tg ai">返信役</span><span class="tg ck">予約リンク検知</span></div></summary><p>1日4回、返事を読んで返信する</p></details></li><li data-n="4"><details><summary><b>判断は人に回す</b><div class="tgs"><span class="tg hm">判断は人</span></div></summary><p>日程や条件など、判断が要るものは Slack で知らせて待つ</p></details></li></ol>
+            <div class="wf-note"><b>送る前の安全装置</b>URL・メール・電話番号は機械で止める・相手の日程調整リンクには候補日を返さない</div>
+            <div class="tech"><b>使った技術</b><code>Python</code><code>Playwright</code><code>claude -p（判定・文章）</code><code>Gmail コネクタ</code><code>Claude in Chrome</code><code>Apps Script（カレンダー）</code><code>PreToolUse フック</code></div>
+          </div>
+        </div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>授業の議事録</b><span class="pill p-auto">全自動</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-pg" title="Zoom の録画が増えたら自動で動き出す。クラウド録画も毎朝7時に拾う（常駐プログラム）">録画を見つける</li><li class="k-pg" title="Mac の中で文字起こし（Whisper）。音声を外に出さない（ローカル文字起こし）">文字起こし</li><li class="k-ai" title="だれの授業かを判断して、決まった4項目に要約（まとめ役）">まとめる</li><li class="k-pg" title="スクールの受講生ページに書き込む（ブラウザ自動操作）">システムに記入</li><li class="k-pg" title="書き込んだことを知らせる（通知）">Slack で報告</li></ol><div class="tech"><b>使った技術</b><code>mlx-whisper（Mac の中で文字起こし）</code><code>claude -p</code><code>Playwright</code><code>launchd（録画フォルダを見張る）</code></div></div></div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>面談の報告文</b><span class="pill p-auto">全自動</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-pg" title="Zoom のクラウド録画を取得。文字起こしがなければ Mac の中で作る（Zoom API / ローカル文字起こし）">録画を取る</li><li class="k-ai" title="講師に向けた報告文にする。お金・契約・不満の話は入れず、別のメモに分ける（書き役）">報告文を書く</li><li class="k-ai" title="1日2回まとめて届ける（報告役）">Slack に届ける</li></ol></div></div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>家庭教師の授業報告</b><span class="pill p-auto">全自動</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-pg" title="カレンダーの授業終了から30分後に自動で動く（予約実行）">授業後に起動</li><li class="k-ai" title="サイトの AI 授業要約を読む（書き役）">要約を読む</li><li class="k-ai" title="保護者に向けた報告文にする（書き役）">報告を書く</li><li class="k-ai" title="5ステップの画面を進めて送り、控えを残す（ブラウザ操作）">送信して控えを残す</li><li class="k-ai" title="次の授業の終了30分後に、自分をもう一度予約する（進行役）">次回を予約</li></ol></div></div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>請求書</b><span class="pill p-ask">頼んだ時</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-ai" title="カレンダーの予定から、その月の回数を数える（集計役）">回数を数える</li><li class="k-ai" title="相手のシステムの記録と回数がずれていないか確かめる（ブラウザ操作 / 照合）">相手の記録と照合<i class="d-ck" aria-label="チェックも関わる"></i></li><li class="k-pg" title="決まった様式の請求書にする（PDF 作成）">PDF を作る</li><li class="k-ai" title="提出フォームに下書きまで入れる（ブラウザ操作 / 送信は人）">フォームに下書き<i class="d-hm" aria-label="人も関わる"></i></li></ol></div></div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>売上の見通し</b><span class="pill p-auto">全自動</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-ai" title="先月から来月はじめまでの予定を取得（集計役）">カレンダーを読む</li><li class="k-pg" title="予定の名前・色と単価のルールで、取引先ごとに計算（計算スクリプト）">計算する</li><li class="k-pg" title="毎週月曜の朝に届ける（通知）">Slack へ</li></ol></div></div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>今日やることの一覧</b><span class="pill p-auto">全自動</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-ai" title="すべてのチャットと「本人待ち」のメモから、残っている作業を拾う（整理役）">集める</li><li class="k-ai" title="次の一手がわかる形にする（整理役）">1件1行にまとめる</li><li class="k-pg" title="メモとダッシュボードを更新。朝は今日の面接もまとめて Slack へ（更新 / 報告役）">更新して届ける<i class="d-ai" aria-label="AIも関わる"></i></li></ol></div></div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>カレンダーの同期</b><span class="pill p-auto">全自動</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-pg" title="10分ごとに、2つのカレンダーの予定を確認（Apps Script）">予定を読む</li><li class="k-pg" title="中身は渡さず、空いていないことだけを相手側に書く（Apps Script）">「予定あり」だけ書く</li></ol></div></div></details></li>
+      </ul>
+    </details>
+
+    <details class="area" style="--c:var(--c-ops)">
+      <summary class="area-head"><h3>連絡・見張り・制作</h3><span class="n">9件</span></summary>
+      <ul class="items">
+        <li class="feature amber">
+          <details open><summary class="it"><b>Slack から仕事を頼む</b><span class="pill p-ask">頼んだ時</span></summary><div class="feature-body">
+          <div class="wf-box">
+            <div class="wf-head"><span>AIがやっている作業の流れ</span><span class="wf-sub">外出先からスマホで</span></div>
+            <div class="wf-lane">A. 頼んでから返事が来るまで</div>
+            <ol class="wf"><li data-n="1"><details><summary><b>キャラが知らせる</b><div class="tgs"><span class="tg pg">通知</span></div></summary><p>自動化の途中で判断が要ること・終わったことを、担当のキャラが Slack に投稿する。何の件か・開くページも一緒に残しておく</p></details></li><li data-n="2"><details><summary><b>スマホで返信するだけ</b><div class="tgs"><span class="tg hm">頼むのは人</span></div></summary><p>「OK」「もっと丁寧に」などをスレッドに返す。DM でゼロから頼むこともできる</p></details></li><li data-n="3"><details><summary><b>家の Mac が受け取る</b><div class="tgs"><span class="tg pg">常駐プログラム</span><span class="tg ck">本人確認</span></div></summary><p>常に待ち受けているプログラムが受け取り、👀 をつける。本人から・決めたチャンネルで・キャラの投稿への返信のときだけ動く</p></details></li><li data-n="4"><details><summary><b>Claude Code が作業</b><div class="tgs"><span class="tg ai">Claude Code</span></div></summary><p>通知に残した「何の件か・開くページ」と、その分野のルールを読んでから作業する。同じスレッドなら前の会話の続きとして動く</p></details></li><li data-n="5"><details><summary><b>キャラが結果を返す</b><div class="tgs"><span class="tg ai">報告役</span></div></summary><p>終わったら、結果をスレッドに返して ✅ をつける</p></details></li></ol><div class="loop">↺ 同じスレッドで返せば、何回でも続きを頼める</div>
+            <div class="wf-lane">B. 本人しかできない作業にぶつかったら</div>
+            <ol class="wf"><li data-n="1"><details><summary><b>AIがやらない作業を見分ける</b><div class="tgs"><span class="tg ck">安全ルール</span></div></summary><p>ログイン・契約・支払い・CAPTCHA・パスワードなどは、AI は手を出さない</p></details></li><li data-n="2"><details><summary><b>カレンダーに15分の枠</b><div class="tgs"><span class="tg pg">カレンダー登録</span></div></summary><p>10〜16時の空き枠に予定を入れる。メモ欄に、やること・開くページ・どこまで終わったかを書く</p></details></li><li data-n="3"><details><summary><b>待ちリストに1行</b><div class="tgs"><span class="tg pg">メモ追加</span><span class="tg ai">報告役</span></div></summary><p>本人待ちのメモにも足して、スレッドで「帰ってからお願い〜」と返す</p></details></li></ol>
+            <div class="wf-note"><b>安全のための決まり</b>聞くのは本人の返信だけ・危ない操作は自動で止まる・鍵はキーチェーンだけ</div>
+            <div class="tech"><b>使った技術</b><code>Slack API</code><code>launchd（常駐）</code><code>claude -p</code><code>macOS キーチェーン</code><code>PreToolUse フック</code></div>
+          </div>
+        </div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>毎朝のSNSレポート</b><span class="pill p-auto">全自動</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-pg" title="全アカウント・ブログ・収益の数字を集める（集計スクリプト / ブラウザ操作）">数字を集める<i class="d-ai" aria-label="AIも関わる"></i></li><li class="k-pg" title="前日比と30日の推移を計算してグラフにする（グラフ作成）">比べる</li><li class="k-ai" title="コメントへの返信案も添えて届け、メモにも保存（報告役）">Slack へ</li></ol></div><div class="row-pic"><figure class="shot"><button type="button"><img src="ai-katsuyo-img/report_threads.jpg" alt="届いた報告" loading="lazy" width="1200" height="646"></button><figcaption><b style="display:inline">届いた報告</b>　Threads の部分</figcaption></figure></div></div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>自動化の見張り</b><span class="pill p-auto">全自動</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-pg" title="常駐プログラムと定期タスクのログを機械で点検（点検スクリプト）">健康診断</li><li class="k-ai agent" title="止まっている・失敗が続いているものだけを選び、原因の見立てをつける（見張り役）">本当の問題を選ぶ</li><li class="k-ai" title="問題がある日だけ Slack へ（報告役）">知らせる</li></ol></div></div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>通知の集約</b><span class="pill p-auto">全自動</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-pg" title="LINE 公式の新着を中継サーバー経由で Slack へ（Cloudflare Worker）">LINE の新着</li><li class="k-pg" title="通知メールを1分ごとに探して Slack へ（Apps Script）">家庭教師サイトの新着</li><li class="k-ck" title="送ったメールには印をつける（二重送信防止）">二重に送らない</li></ol></div></div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>毎時のバックアップ</b><span class="pill p-auto">全自動</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-pg" title="1時間ごとに、メモと作業フォルダの変更を保存（常駐プログラム）">変更を記録</li><li class="k-ck" title="パスワードやブラウザの情報は保存の対象から外す（除外ルール）">秘密は保存しない</li></ol></div></div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>YouTube ラジオ</b><span class="pill p-ask">頼んだ時</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-ai agent" title="国や会社の資料から数字を集めて台本を書く（台本役）">ネタと台本</li><li class="k-ai agent" title="別のAIが、台本の数字を元の資料で1つ残らず確かめる（数字確認役）">数字の確認</li><li class="k-hm" title="自分の声で録る（録音は人）">録音</li><li class="k-ai" title="どもり・聞き違いを直し、BGM・サムネをつける（進行役）">直して仕上げる</li><li class="k-pg" title="最後のチェックを通ったものだけ、夜に動画にする（書き出し / 門番チェック）">夜に書き出し<i class="d-ck" aria-label="チェックも関わる"></i></li></ol><div class="loop">↺ まちがいがあれば ① に戻す</div></div><div class="row-pic"><figure class="shot"><button type="button"><img src="ai-katsuyo-img/radio_thumb.jpg" alt="サムネ" loading="lazy" width="1100" height="618"></button><figcaption><b style="display:inline">サムネ</b>　数字は資料で確認済み</figcaption></figure><figure class="shot"><button type="button"><img src="ai-katsuyo-img/radio_thumb2.jpg" alt="別の回" loading="lazy" width="1100" height="618"></button><figcaption><b style="display:inline">別の回</b>　自作ツールで台本の数字から作る</figcaption></figure></div></div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>家族動画の編集</b><span class="pill p-ask">頼んだ時</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-ai" title="30〜60秒の縦型に構成する（編集役）">カットを決める</li><li class="k-pg" title="子どもの顔を自動で見つけてスタンプ。全コマで隠れているか確かめる（顔検出 / 全コマ確認）">顔を隠す<i class="d-ck" aria-label="チェックも関わる"></i></li><li class="k-pg" title="テロップ・効果音・読み上げナレーション（音声合成）">音と文字を入れる</li><li class="k-ai" title="キャプションとハッシュタグの案をつける（編集役）">投稿文の案</li></ol></div></div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>3D・動画の自作ツール</b><span class="pill p-use">自作の道具</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-ai" title="文字が立体的に回るループ動画を作るツール（Claude Code で作成）">3D の文字アニメ</li><li class="k-ai" title="画面を開かずに 3D を描いて動画にする（Claude Code で作成）">Blender の自動描画</li><li class="k-ai" title="ブラウザで遊べる 3D の部屋（Claude Code で作成）">3D の朝活ルーム</li></ol></div><div class="row-pic"><figure class="shot"><button type="button"><img src="ai-katsuyo-img/kinetic_5.jpg" alt="3D 文字アニメ" loading="lazy" width="1400" height="496"></button><figcaption><b style="display:inline">3D 文字アニメ</b>　5人分のループ動画の1コマ</figcaption></figure><figure class="shot"><button type="button"><img src="ai-katsuyo-img/asakatsu.jpg" alt="朝活ルーム（公開中）" loading="lazy" width="1400" height="875"></button><figcaption><b style="display:inline">朝活ルーム（公開中）</b>　入口の画面</figcaption></figure></div></div></details></li>
+        <li class="row"><details class="row-d"><summary class="row-name"><b>Mac の小物アプリ</b><span class="pill p-use">自作の道具</span></summary><div class="row-body"><div class="row-flow"><ol class="chips"><li class="k-ai" title="Swift で、メニューバーに置くアプリを作った（Claude Code で作成）">Claude Code で作成</li><li class="k-pg" title="開いている窓を4分割にきれいに並べる。マウスのボタンにも割り当てられる（自作アプリ）">ボタンひとつで整列</li></ol></div></div></details></li>
+      </ul>
+    </details>
+
+  </div>
+</details>
+
+<!-- 24h -->
+<details class="sec">
+  <summary class="sec-head">
+    <h2>AIの1日</h2></summary>
+  <div class="day2">
+    <aside class="allday"><h3>一日中<span>決まった時刻なし</span></h3><ul><li class="s">TikTok・Threads を自動投稿（時刻は毎回ランダム）<em>SNS</em></li><li class="s">Threads のリプに2時間おきに返信<em>SNS</em></li><li class="w">仕事のメッセージを見回る（9・13・17・21時）<em>事務</em></li><li class="w">家庭教師の授業報告（授業が終わるたび）<em>事務</em></li><li class="o">木田からの無茶振りにすぐ答える（Slack）<em>報告・見張り</em></li><li class="o">メモと作業フォルダのバックアップ（毎時）<em>報告・見張り</em></li></ul></aside>
+    <ol class="vt main"><li class="s"><span class="t">0:20</span><i aria-hidden="true"></i><span class="x">キャラTikTok の絵を補充<em>SNS</em></span></li><li class="quiet"><span class="t">1〜5時</span><i aria-hidden="true"></i><span class="x">静かな時間（バックアップだけ）</span></li><li class="o"><span class="t">6:00</span><i aria-hidden="true"></i><span class="x">全SNS・ブログの数字を Slack に報告<em>報告・見張り</em></span></li><li class="s"><span class="t">6:30</span><i aria-hidden="true"></i><span class="x">TikTok のコメントに返信<em>SNS</em></span></li><li class="w"><span class="t">7:00</span><i aria-hidden="true"></i><span class="x">授業の録画を拾って議事録に<em>事務</em></span></li><li class="o"><span class="t">7:15</span><i aria-hidden="true"></i><span class="x">自動化の健康診断<em>報告・見張り</em></span></li><li class="w"><span class="t">7:40</span><i aria-hidden="true"></i><span class="x">今日やることの一覧を作る<em>事務</em></span></li><li class="range s"><div class="range-h"><span class="t">9〜18時</span><i aria-hidden="true"></i><span class="x"><b>Threads で子育ての悩みに答える</b>（この間ずっと）<em>SNS</em></span></div><ol class="vt"><li class="bl"><span class="t">9:00</span><i aria-hidden="true"></i><span class="x">ブログ：新しい記事1本＋書き直し1本<em>ブログ</em></span></li><li class="w"><span class="t">9:40</span><i aria-hidden="true"></i><span class="x">面談の報告文を作って届ける<em>事務</em></span></li><li class="bl"><span class="t">16:45</span><i aria-hidden="true"></i><span class="x">家庭教師サイトのブログを1本<em>ブログ</em></span></li></ol></li><li class="w"><span class="t">18:40</span><i aria-hidden="true"></i><span class="x">今日やることの一覧を更新<em>事務</em></span></li><li class="s"><span class="t">21:30</span><i aria-hidden="true"></i><span class="x">家族TikTok の翌日分を作る<em>SNS</em></span></li><li class="bl"><span class="t">22:00</span><i aria-hidden="true"></i><span class="x">メモ同士を自動でリンク<em>ブログ</em></span></li><li class="w"><span class="t">23:40</span><i aria-hidden="true"></i><span class="x">面談の報告文（2回目）<em>事務</em></span></li></ol>
+  </div>
+</details>
+
+<!-- TEACH -->
+<details class="sec" open>
+  <summary class="sec-head">
+    <h2>AI講師としての実績</h2></summary>
+  <div class="teach">
+    <article class="tc">
+      <div class="tc-top">
+        <span class="tc-kind">個人向け</span>
+        <h3>1on1 レッスン</h3>
+      </div>
+      <div class="tc-num"><b>30<small>名弱</small></b><span>を2年半で伴走</span></div>
+      <p class="tc-sub">教えてきた人</p>
+      <ul class="tc-who"><li>完全な初心者</li><li>フリーランス</li><li>元開発系プログラマー</li><li>保守エンジニア</li><li>社労士事務所の代表</li></ul>
+      <p class="tc-sub">教えてきたこと</p>
+      <ul class="tc-do">
+        <li><b>副業で稼ぐための</b>生成AIの使い方</li>
+        <li><b>案件を取るための</b>営業スキル
+          <span class="tc-tags"><span>提案文づくり</span><span>自己PRの見直し</span><span>案件探しの効率化</span></span></li>
+      </ul>
+    </article>
+    <article class="tc">
+      <div class="tc-top">
+        <span class="tc-kind">法人向け</span>
+        <h3>生成AI研修</h3>
+      </div>
+      <div class="tc-num"><b>3<small>社</small></b><span>と契約中</span></div>
+      <p class="tc-sub">研修の中身</p>
+      <ul class="tc-do">
+        <li><b>用意された教材で</b>福祉・建設業界の会社にワークショップ</li>
+        <li><b>会社ごとの課題に合わせて</b>内容を組み替えて実施</li>
+      </ul>
+      <p class="tc-sub">これから</p>
+      <div class="tc-next"><span class="tc-next-tag">実施予定</span><b>課題のヒアリングから当日まで一貫して担当</b>
+        <ol class="tc-steps"><li>会社ごとに課題をヒアリング</li><li>教材を作る</li><li>研修当日</li></ol></div>
+    </article>
+  </div>
+</details>
+
+<!-- STACK -->
+<details class="sec">
+  <summary class="sec-head">
+    <h2>使っている道具</h2></summary>
+  <div class="stack">
+    <span><b>AI</b>Claude Code</span>
+    <span><b>AI</b>Claude Opus／Sonnet</span>
+    <span><b>AI</b>サブエージェント・スキル</span>
+    <span><b>実行</b>定期タスク</span>
+    <span><b>実行</b>macOS launchd（常駐）</span>
+    <span><b>実行</b>Python</span>
+    <span><b>連携</b>Slack API</span>
+    <span><b>連携</b>Google カレンダー・Apps Script</span>
+    <span><b>連携</b>Zoom API</span>
+    <span><b>連携</b>WordPress</span>
+    <span><b>連携</b>ブラウザ自動操作</span>
+    <span><b>ローカル</b>Whisper 文字起こし</span>
+    <span><b>ローカル</b>ComfyUI 画像生成</span>
+    <span><b>ローカル</b>Blender</span>
+    <span><b>記録</b>Obsidian</span>
+  </div>
+</details>
+
+</div>
+
+<footer>木田健太郎（きだけん）／2026年12月2日時点の内容です。</footer>
+</div>
+
+<dialog class="lb" id="lb" aria-label="画像の拡大表示">
+  <button class="close" type="button" aria-label="閉じる">×</button>
+  <img alt="">
+  <p></p>
+</dialog>
+<script>
+(() => {
+  const lb = document.getElementById('lb');
+  const big = lb.querySelector('img');
+  const cap = lb.querySelector('p');
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.shot button');
+    if (!btn) return;
+    const img = btn.querySelector('img');
+    const fc = btn.closest('figure').querySelector('figcaption');
+    big.src = img.currentSrc || img.src;
+    big.alt = img.alt;
+    cap.textContent = fc ? fc.textContent.replace(/^実物/, '').trim() : '';
+    if (lb.showModal) lb.showModal(); else window.open(big.src, '_blank');
+  });
+  lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('.close')) lb.close(); });
+  // 印刷・PDF にするときは、閉じている中身も全部開く
+  window.addEventListener('beforeprint', () => document.querySelectorAll('details').forEach(d => d.open = true));
+})();
+</script>
+
+</body>
+</html>
