@@ -583,6 +583,29 @@ details.area{display:block}
 .faces .mascot{animation:fuwa 5.5s ease-in-out infinite;will-change:transform}
 .faces .mascot:nth-child(2){animation-duration:6.6s;animation-delay:-2.4s;margin-top:28px}
 @media (prefers-reduced-motion:reduce){.faces .mascot{animation:none}}
+
+/* 終活ブログ：検索順位 */
+.ranks{background:var(--panel);border-radius:10px;padding:10px 12px}
+.rk-h{font-size:12.5px;font-weight:700;color:var(--sub);margin-bottom:8px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.rk-h span{font-weight:400;font-size:11.5px}
+.rk-m{margin-left:auto;font-size:12px;color:var(--sub);white-space:nowrap}
+.rk-n{min-width:5.6em;text-align:right}
+.ranks ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ranks li{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rk-q{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;border:1.5px solid var(--line);border-radius:99px;padding:5px 14px 5px 10px;background:var(--bg)}
+.rk-q i{font-style:normal;font-size:13px}
+.rk-n{font-size:14px;font-weight:700;color:var(--accent);white-space:nowrap}
+.rk-n b{font-family:var(--f-mono);font-size:26px;line-height:1;margin:0 2px 0 4px}
+
+.rk-q{white-space:nowrap}
+@media (max-width:560px){
+  .ranks li{gap:8px}
+  .rk-q{font-size:13px;padding:4px 10px 4px 8px;gap:5px}
+  .rk-q i{font-size:11px}
+  .rk-m{font-size:11px}
+  .rk-n{min-width:0;font-size:12px}
+  .rk-n b{font-size:21px;margin:0 1px 0 2px}
+}
 </style>
 </head>
 <body>
@@ -672,6 +695,7 @@ details.area{display:block}
             <div class="mrow"><span>〜11/4</span><div class="bar"><i style="--w:62.8%"></i></div><em>2,775</em></div>
             <div class="mrow"><span>〜12/1</span><div class="bar"><i style="--w:100%"></i></div><em>4,419</em></div>
           </div>
+          <div class="ranks" aria-label="Google 検索の順位"><div class="rk-h">Google 検索の順位<span>11/3〜11/30・Search Console</span></div><ul><li><span class="rk-q"><i aria-hidden="true">🔍</i>ドンキ 喪服</span><span class="rk-m">表示 192回</span><span class="rk-n">平均<b>3.1</b>位</span></li><li><span class="rk-q"><i aria-hidden="true">🔍</i>喪服 ドンキ</span><span class="rk-m">表示 73回</span><span class="rk-n">平均<b>3.3</b>位</span></li><li><span class="rk-q"><i aria-hidden="true">🔍</i>ドンキ 礼服</span><span class="rk-m">表示 62回</span><span class="rk-n">平均<b>3.2</b>位</span></li></ul></div>
           <div class="chart-head"><span>週ごとの推移</span><span class="key"><i class="a"></i>閲覧数<i class="b"></i>検索からのクリック</span></div>
           <div class="chart"><svg viewBox="0 0 640 178" class="growth" role="img" aria-label="週ごとの閲覧数と検索からのクリック。9月28日の週は閲覧452回・クリック210回、11月23日の週は閲覧1,308回・クリック554回">
 <line x1="48" x2="548" y1="150.0" y2="150.0" class="g"/><text x="42" y="154.0" text-anchor="end" class="tx">0</text><line x1="48" x2="548" y1="111.7" y2="111.7" class="g"/><text x="42" y="115.7" text-anchor="end" class="tx">400</text><line x1="48" x2="548" y1="73.4" y2="73.4" class="g"/><text x="42" y="77.4" text-anchor="end" class="tx">800</text><line x1="48" x2="548" y1="35.1" y2="35.1" class="g"/><text x="42" y="39.1" text-anchor="end" class="tx">1,200</text><text x="48.0" y="170" text-anchor="middle" class="tx">9/28</text><text x="173.0" y="170" text-anchor="middle" class="tx">10/12</text><text x="298.0" y="170" text-anchor="middle" class="tx">10/26</text><text x="423.0" y="170" text-anchor="middle" class="tx">11/9</text><text x="548.0" y="170" text-anchor="middle" class="tx">11/23</text>
@@ -682,7 +706,7 @@ details.area{display:block}
 <text x="556.0" y="28.8" class="lb a">1,308</text>
 <text x="556.0" y="101.0" class="lb b">554</text>
 </svg></div>
-          <div class="shots"><figure class="shot crop"><button type="button"><img src="ai-katsuyo-img/blog_top.jpg" alt="公開中のサイト" loading="lazy" width="1400" height="984"></button><figcaption><b style="display:inline">公開中のサイト</b>　トップページ（194本）</figcaption></figure><figure class="shot crop"><button type="button"><img src="ai-katsuyo-img/blog_diagram.jpg" alt="記事の図解" loading="lazy" width="1200" height="812"></button><figcaption><b style="display:inline">記事の図解</b>　1本に約2枚、AIが HTML で描く</figcaption></figure><figure class="shot crop"><button type="button"><img src="ai-katsuyo-img/blog_sp.jpg" alt="スマホで見た記事" loading="lazy" width="600" height="1298"></button><figcaption><b style="display:inline">スマホで見た記事</b>　結論 → 表 → 図解の順</figcaption></figure><figure class="shot crop"><button type="button"><img src="ai-katsuyo-img/report_blog.jpg" alt="毎朝届く報告" loading="lazy" width="1200" height="533"></button><figcaption><b style="display:inline">毎朝届く報告</b>　訪問者と検索の伸び</figcaption></figure></div>
+          <div class="shots"><figure class="shot crop"><button type="button"><img src="ai-katsuyo-img/blog_top.jpg" alt="公開中のサイト" loading="lazy" width="1400" height="984"></button><figcaption><b style="display:inline">公開中のサイト</b>　トップページ（194本）</figcaption></figure><figure class="shot crop"><button type="button"><img src="ai-katsuyo-img/blog_diagram.jpg" alt="記事の図解" loading="lazy" width="1200" height="952"></button><figcaption><b style="display:inline">記事の図解</b>　1本に約2枚、AIが HTML で描く</figcaption></figure><figure class="shot crop"><button type="button"><img src="ai-katsuyo-img/blog_sp.jpg" alt="スマホで見た記事" loading="lazy" width="600" height="1298"></button><figcaption><b style="display:inline">スマホで見た記事</b>　結論 → 表 → 図解の順</figcaption></figure><figure class="shot crop"><button type="button"><img src="ai-katsuyo-img/report_blog.jpg" alt="毎朝届く報告" loading="lazy" width="1200" height="533"></button><figcaption><b style="display:inline">毎朝届く報告</b>　訪問者と検索の伸び</figcaption></figure></div>
           <div class="wf-box">
             <div class="wf-head"><span>AIがやっている作業の流れ</span><span class="wf-sub">毎朝9時に自動で開始</span></div>
             <div class="wf-lane">A. 新しい記事を1本<span class="ag-note">①〜④は4人のAIエージェントが分業</span></div>
