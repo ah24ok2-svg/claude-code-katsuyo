@@ -606,6 +606,45 @@ details.area{display:block}
   .rk-n{min-width:0;font-size:12px}
   .rk-n b{font-size:21px;margin:0 1px 0 2px}
 }
+
+/* 会社員時代のAI活用 */
+.job-meta{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 16px}
+.job-meta span{font-size:13px;background:var(--soft);border-radius:8px;padding:4px 10px}
+.job-meta b{color:var(--accent)}
+.job{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.jb-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.jb-list>li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.jb-n{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--panel);display:grid;place-items:center;font-family:var(--f-mono);font-weight:700;font-size:15px}
+.jb-list h3{font-size:16.5px;margin:3px 0 6px}
+.jb-list ul,.jb-learn ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:3px}
+.jb-list ul li,.jb-learn ul li{font-size:14px;line-height:1.55}
+.jb-time{display:flex;align-items:baseline;gap:10px;margin-top:8px;font-family:var(--f-mono)}
+.jb-time s{font-size:18px;color:var(--sub)}
+.jb-time span{color:var(--sub)}
+.jb-time b{font-size:30px;color:var(--accent);line-height:1}
+.jb-result{background:color-mix(in srgb,var(--accent) 10%,var(--panel));border:1.5px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.jb-rh{margin:0;font-size:12.5px;font-weight:700;color:var(--accent)}
+.jb-big{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 8px;font-weight:700}
+.jb-big b{font-family:var(--f-mono);font-size:40px;line-height:1.05;color:var(--accent)}
+.jb-rs{margin:6px 0 0;font-size:13px;color:var(--sub);font-weight:700}
+.jb-bars{display:flex;align-items:flex-end;gap:14px;flex:1;min-height:150px;padding:0 4px;border-bottom:2px solid var(--line);position:relative}
+.jb-bars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.jb-bars i{display:block;width:100%;max-width:56px;height:calc(var(--v) * 1%);background:color-mix(in srgb,var(--accent) calc(30% + var(--v) * .8%),var(--panel));border-radius:6px 6px 0 0}
+.jb-bars b{font-family:var(--f-mono);font-size:15px;color:var(--ink)}
+.jb-bars>div:last-child b{font-size:20px;color:var(--accent)}
+.jb-lh{margin-top:22px;margin-bottom:8px}
+.jb-learn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.jb-learn article{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:16px 18px}
+.jb-learn h3{font-size:16px;margin:0 0 8px}
+.jb-list h3,.jb-learn h3{word-break:auto-phrase;text-wrap:balance}
+.jb-learn h3 span{display:inline-block}
+@media (max-width:700px){
+  .job,.jb-learn{grid-template-columns:1fr}
+  .jb-list>li{grid-template-columns:28px minmax(0,1fr);gap:10px;padding:14px}
+  .jb-n{width:26px;height:26px;font-size:13px}
+  .jb-big b{font-size:34px}
+  .jb-bars{height:120px}
+}
 </style>
 </head>
 <body>
@@ -823,6 +862,50 @@ details.area{display:block}
       <div class="tc-next"><span class="tc-next-tag">実施予定</span><b>課題のヒアリングから当日まで一貫して担当</b>
         <ol class="tc-steps"><li>会社ごとに課題をヒアリング</li><li>教材を作る</li><li>研修当日</li></ol></div>
     </article>
+  </div>
+</details>
+
+<!-- JOB -->
+<details class="sec" open>
+  <summary class="sec-head">
+    <h2>会社員時代のAI活用</h2>
+    <p>学習塾で、入会面談の成約率を上げるために作ったもの</p></summary>
+  <div class="job-meta"><span>学習塾の入会面談</span><span>現場運営の部署・<b>100人以上</b>が使う前提で開発</span></div>
+  <div class="job">
+    <ol class="jb-list">
+      <li><span class="jb-n">1</span><div><h3>面談マニュアルを読み込んだチャットボット</h3>
+        <ul><li>Notion・Google ドキュメントに散らばった社内の知識を、1つの Gem にまとめて整理</li>
+        <li>新人が覚えるまでの時間を短く</li>
+        <li>のちに NotebookLM（今の Gemini Notebook）へ移行</li></ul></div></li>
+      <li><span class="jb-n">2</span><div><h3>面談の壁打ちボット</h3>
+        <ul><li>1 の発展形</li>
+        <li>エピソードトークや成約までの持っていき方など、人によって差が出やすいノウハウを覚えさせた</li>
+        <li>慣れてきた人は「AIに指摘してほしいこと」が人それぞれ違ってくる → 一人ひとりに合わせてプロンプトを調整</li></ul></div></li>
+      <li><span class="jb-n">3</span><div><h3>電話ヒアリングの報告を音声入力に</h3>
+        <ul><li>面談前の電話のあとに書く報告文を、話すだけで作れるように</li></ul>
+        <div class="jb-time"><s>10分</s><span aria-hidden="true">→</span><b>1分</b></div></div></li>
+    </ol>
+    <aside class="jb-result" aria-label="1と2の成果">
+      <p class="jb-rh">1・2 の成果</p>
+      <div class="jb-big"><span>新人の成約率</span><b>約10%</b><span>改善</span></div>
+      <p class="jb-rs">いちばん使ってくれた人は、1年で</p>
+      <div class="jb-bars" role="img" aria-label="成約率 35%から57%、81%へ">
+        <div style="--v:35"><b>35%</b><i></i></div>
+        <div style="--v:57"><b>57%</b><i></i></div>
+        <div style="--v:81"><b>81%</b><i></i></div>
+      </div>
+    </aside>
+  </div>
+  <p class="tc-sub jb-lh">100人以上に使ってもらう前提で作って、学んだこと</p>
+  <div class="jb-learn">
+    <article><h3>便利なものを作っても、それだけでは使われない</h3>
+      <ul><li>手本の動画を撮っても、使ったのは一握り</li>
+      <li>多くの人は、動画を見てもいなかった</li>
+      <li>全社参加のワークショップで、まず触ってもらうしかなかった</li></ul></article>
+    <article><h3><span>大きな問題は、</span><span>そこ1点を直しても</span><span>解決しない</span></h3>
+      <ul><li>例：「成約率を上げたい」→ ボットを作れば終わり、ではなかった</li>
+      <li>そもそもボットに入れる知識がない（過去の面談が電子化されていない・結果まで記録されていない）</li>
+      <li><b>周りの問題ごと、業務の流れ全体から直す必要があった</b></li></ul></article>
   </div>
 </details>
 
